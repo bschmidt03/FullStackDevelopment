@@ -1,11 +1,10 @@
-import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Trip } from '../models/trip';
 import { User } from '../models/user';
 import { AuthResponse } from '../models/auth-response';
-import { BROWSER_STORAGE } from '../storage';
 
 @Injectable({
   providedIn: 'root',
@@ -14,17 +13,16 @@ export class TripDataService {
   baseUrl = 'http://localhost:3000/api';
   private readonly tripUrl = `${this.baseUrl}/trips`;
 
-  constructor(
-    private http: HttpClient,
-    @Inject(BROWSER_STORAGE) private storage: Storage
-  ) {}
+  constructor(private http: HttpClient) {}
 
   getTrips(): Observable<Trip[]> {
     return this.http.get<Trip[]>(this.tripUrl);
   }
 
   addTrip(formData: Trip): Observable<Trip> {
-    return this.http.post<Trip>(this.tripUrl, formData);
+    return this.http.post<Trip>(this.tripUrl, formData, {
+      headers: this.getAuthHeaders()
+    });
   }
 
   getTrip(tripCode: string): Observable<Trip[]> {
@@ -32,7 +30,9 @@ export class TripDataService {
   }
 
   updateTrip(formData: Trip): Observable<Trip> {
-    return this.http.put<Trip>(`${this.tripUrl}/${formData.code}`, formData);
+    return this.http.put<Trip>(`${this.tripUrl}/${formData.code}`, formData, {
+      headers: this.getAuthHeaders()
+    });
   }
 
   login(user: User, passwd: string): Observable<AuthResponse> {
@@ -51,5 +51,16 @@ export class TripDataService {
     };
 
     return this.http.post<AuthResponse>(`${this.baseUrl}/${endpoint}`, formData);
+  }
+
+  private getAuthHeaders(): HttpHeaders {
+    const token = localStorage.getItem('travlr-token');
+    if (!token) {
+      return new HttpHeaders();
+    }
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token}`
+    });
   }
 }

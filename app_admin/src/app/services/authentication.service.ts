@@ -59,10 +59,10 @@ export class AuthenticationService {
   public login(user: User, passwd: string): void {
     this.tripDataService.login(user, passwd).subscribe({
       next: (value: any) => {
-        if (value) {
-          console.log(value);
-          this.authResp = value;
-          this.saveToken(this.authResp.token);
+        const token = this.extractToken(value);
+        if (token) {
+          this.authResp.token = token;
+          this.saveToken(token);
         }
       },
       error: (error: any) => {
@@ -74,15 +74,32 @@ export class AuthenticationService {
   public register(user: User, passwd: string): void {
     this.tripDataService.register(user, passwd).subscribe({
       next: (value: any) => {
-        if (value) {
-          console.log(value);
-          this.authResp = value;
-          this.saveToken(this.authResp.token);
+        const token = this.extractToken(value);
+        if (token) {
+          this.authResp.token = token;
+          this.saveToken(token);
         }
       },
       error: (error: any) => {
         console.log('Error: ' + error);
       }
     });
+  }
+
+  private extractToken(value: unknown): string {
+    if (!value) {
+      return '';
+    }
+
+    if (typeof value === 'string') {
+      return value;
+    }
+
+    if (typeof value === 'object' && value !== null && 'token' in value) {
+      const token = (value as { token?: unknown }).token;
+      return typeof token === 'string' ? token : '';
+    }
+
+    return '';
   }
 }

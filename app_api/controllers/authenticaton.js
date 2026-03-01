@@ -30,7 +30,7 @@ const register = async (req, res) => {
         const token = user.generateJWT();
         return res
             .status(200)
-            .json(token);
+            .json({ token });
     } catch (err) {
         if (err && err.code === 11000) {
             return res.status(409).json({ message: "Email already exists" });
